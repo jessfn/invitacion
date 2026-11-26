@@ -1,4 +1,12 @@
-// Reporte PDF de resultados: géneros ganadores, menú, canciones pedidas y géneros escritos en «Otro».
+// Reporte PDF musical para el DJ: géneros ganadores, canciones pedidas y géneros escritos en «Otro».
+
+// Artistas que no se incluyen en la lista de canciones (se compara sin acentos ni mayúsculas).
+const ARTISTAS_EXCLUIDOS = ['grupo marrano', 'marrano'];
+const normalizar = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+const excluida = (cancion) => {
+  const artista = normalizar(String(cancion).split('—')[0]);
+  return ARTISTAS_EXCLUIDOS.some((x) => artista.includes(x));
+};
 import PDFDocument from 'pdfkit';
 import { join } from 'node:path';
 import { existsSync } from 'node:fs';
@@ -24,7 +32,7 @@ export function crearReportePDF(d) {
       size: 'A4',
       margins: { top: 50, bottom: 60, left: 50, right: 50 },
       bufferPages: true,
-      info: { Title: 'Resultados de la encuesta · Fiesta de Fin de Año DGTIC 2026', Author: 'DGTIC' }
+      info: { Title: 'Lista musical para el DJ · Fiesta de Fin de Año DGTIC 2026', Author: 'DGTIC' }
     });
     const partes = [];
     doc.on('data', (p) => partes.push(p));
@@ -48,19 +56,21 @@ export function crearReportePDF(d) {
     doc.rect(0, 150, W, 5).fill(ORO);
     if (existsSync(ICONO)) doc.image(ICONO, X, 32, { width: 86 });
     doc.fillColor(ORO).font('Helvetica-Bold').fontSize(11).text('FIESTA DE FIN DE AÑO DGTIC 2026', X + 104, 42, { characterSpacing: 1.5 });
-    doc.fillColor('#ffffff').font('Helvetica-Bold').fontSize(26).text('Resultados de la encuesta', X + 104, 60);
+    doc.fillColor('#ffffff').font('Helvetica-Bold').fontSize(26).text('Lista musical para el DJ', X + 104, 60);
     const fecha = new Date(d.generado).toLocaleString('es-MX', { dateStyle: 'long', timeStyle: 'short', timeZone: 'America/Mexico_City' });
     doc.fillColor('#cfe3da').font('Helvetica').fontSize(10).text(`Generado el ${fecha}`, X + 104, 96);
-    if (d.sinDudosos) doc.text('Sin votos dudosos (teléfono parecido a otro voto)', X + 104, 110);
+    doc.text('Lo que votaron y pidieron los invitados en la encuesta', X + 104, 110);
     doc.y = 180;
 
     // ---------- tarjetas ----------
-    const canciones = d.textos.find((t) => t.id === 'cancion')?.respuestas ?? [];
+    const canciones = (d.textos.find((t) => t.id === 'cancion')?.respuestas ?? []).filter((c) => !excluida(c.valor));
     const totalCanciones = canciones.reduce((a, c) => a + c.n, 0);
+    const otrosBaile = d.textos.find((t) => t.id === 'musica-baile_otro')?.respuestas ?? [];
+    const otrosComida = d.textos.find((t) => t.id === 'musica-comida_otro')?.respuestas ?? [];
     const tarjetas = [
-      ['Participantes', String(d.total), d.sinDudosos ? `de ${d.totalGlobal} en total` : 'personas respondieron'],
-      ['Canciones pedidas', String(totalCanciones), plural(canciones.length, 'canción distinta', 'canciones distintas')],
-      ['Votos dudosos', String(d.dudososGlobal ?? 0), d.sinDudosos ? 'excluidos de este reporte' : 'incluidos en este reporte']
+      ['Invitados que votaron', String(d.total), 'respuestas en la encuesta'],
+      ['Canciones pedidas', String(canciones.length), plural(totalCanciones, 'petición', 'peticiones')],
+      ['Géneros extra', String(otrosBaile.length + otrosComida.length), 'escritos en «Otro»']
     ];
     const tw = (ANCHO - 20) / 3;
     const yTarjetas = doc.y;
@@ -152,11 +162,9 @@ export function crearReportePDF(d) {
       ranking(comida.opciones, d.total);
     }
 
-    titulo('Canciones pedidas', 'Artista — canción, ordenadas por cuántas personas la pidieron.');
-    listaTextos(canciones, 'Aún nadie ha pedido una canción.', 60);
+    titulo('Canciones pedidas', `Todas las canciones que pidieron (${canciones.length}), primero las más pedidas. Artista — canción.`);
+    listaTextos(canciones, 'Aún nadie ha pedido una canción.', Infinity);
 
-    const otrosBaile = d.textos.find((t) => t.id === 'musica-baile_otro')?.respuestas ?? [];
-    const otrosComida = d.textos.find((t) => t.id === 'musica-comida_otro')?.respuestas ?? [];
     if (otrosBaile.length || otrosComida.length) {
       titulo('Géneros escritos en «Otro»', 'Lo que la gente escribió cuando su género no estaba en la lista.');
       if (otrosBaile.length) {
@@ -171,16 +179,6 @@ export function crearReportePDF(d) {
       }
     }
 
-    titulo('Menú ganador', 'Las 3 opciones más votadas de cada tiempo.');
-    for (const id of ['entrada', 'fuerte', 'guarnicion']) {
-      const p = preg(id);
-      if (!p) continue;
-      asegurar(30);
-      doc.fillColor(VERDE_2).font('Helvetica-Bold').fontSize(10.5).text(p.titulo, X + 12);
-      doc.y += 4;
-      ranking(p.opciones, d.total, 3, 250);
-    }
-
     // ---------- pie con número de página ----------
     const rango = doc.bufferedPageRange();
     for (let i = rango.start; i < rango.start + rango.count; i++) {
@@ -191,7 +189,7 @@ export function crearReportePDF(d) {
       const y = doc.page.height - 38;
       doc.moveTo(X, y - 8).lineTo(W - doc.page.margins.right, y - 8).lineWidth(0.5).strokeColor(LINEA).stroke();
       doc.fillColor(GRIS).font('Helvetica').fontSize(8)
-        .text('Fiesta de Fin de Año DGTIC 2026 · Encuesta de menú y música', X, y, { width: ANCHO / 2, lineBreak: false });
+        .text('Fiesta de Fin de Año DGTIC 2026 · Lista musical para el DJ', X, y, { width: ANCHO / 2, lineBreak: false });
       doc.text(`Página ${i + 1} de ${rango.count}`, X + ANCHO / 2, y, { width: ANCHO / 2, align: 'right', lineBreak: false });
       doc.page.margins.bottom = margen;
     }

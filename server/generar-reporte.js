@@ -11,7 +11,7 @@ import { crearReportePDF } from './reporte.js';
 const args = process.argv.slice(2);
 const sinDudosos = args.includes('--sin-dudosos');
 const dia = new Date().toISOString().slice(0, 10);
-const salida = args.find((a) => !a.startsWith('--')) ?? `resultados-encuesta-${dia}.pdf`;
+const salida = args.find((a) => !a.startsWith('--')) ?? `musica-para-dj-${dia}.pdf`;
 const raiz = fileURLToPath(new URL('..', import.meta.url));
 
 const db = await abrirDb({ url: process.env.DATABASE_URL, dirDatos: join(raiz, 'data') });

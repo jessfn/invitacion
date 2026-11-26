@@ -167,7 +167,7 @@ export function crearAdmin({ db, seg, json, leerCuerpo, cabeceras, rutaCredencia
         ...headers,
         'Content-Type': 'application/pdf',
         'Content-Length': pdf.length,
-        'Content-Disposition': `attachment; filename="resultados-encuesta-${dia}.pdf"`,
+        'Content-Disposition': `attachment; filename="musica-para-dj-${dia}.pdf"`,
         'Cache-Control': 'no-store'
       });
       return res.end(pdf);

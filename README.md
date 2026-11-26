@@ -66,9 +66,9 @@ Los datos (votos) viven en PostgreSQL y los secretos en `/etc/invitacion.env` y 
 
 ## Reporte PDF
 
-En el panel `/admin`, el botón **Descargar PDF** genera un reporte con los géneros ganadores
-(top 10 para bailar y para la comida), las canciones pedidas, los géneros escritos en «Otro» y el
-menú ganador. Respeta el filtro «Sin dudosos».
+En el panel `/admin`, el botón **PDF para el DJ** genera la lista musical: géneros ganadores
+(top 10 para bailar y para la comida), todas las canciones pedidas (excepto las de Grupo Marrano) y los
+géneros escritos en «Otro». No incluye el menú. Respeta el filtro «Sin dudosos».
 
 También se puede generar directo en el servidor:
 
