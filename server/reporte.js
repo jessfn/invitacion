@@ -65,8 +65,8 @@ export function crearReportePDF(d) {
     // ---------- tarjetas ----------
     const canciones = (d.textos.find((t) => t.id === 'cancion')?.respuestas ?? []).filter((c) => !excluida(c.valor));
     const totalCanciones = canciones.reduce((a, c) => a + c.n, 0);
-    const otrosBaile = d.textos.find((t) => t.id === 'musica-baile_otro')?.respuestas ?? [];
-    const otrosComida = d.textos.find((t) => t.id === 'musica-comida_otro')?.respuestas ?? [];
+    const otrosBaile = (d.textos.find((t) => t.id === 'musica-baile_otro')?.respuestas ?? []).filter((c) => !excluida(c.valor));
+    const otrosComida = (d.textos.find((t) => t.id === 'musica-comida_otro')?.respuestas ?? []).filter((c) => !excluida(c.valor));
     const tarjetas = [
       ['Invitados que votaron', String(d.total), 'respuestas en la encuesta'],
       ['Canciones pedidas', String(canciones.length), plural(totalCanciones, 'petición', 'peticiones')],
@@ -96,7 +96,10 @@ export function crearReportePDF(d) {
     }
 
     function ranking(opciones, base, tope = 10, colEtiqueta = 170) {
-      const lista = opciones.filter((o) => o.votos > 0).sort((a, b) => b.votos - a.votos).slice(0, tope);
+      const ordenadas = opciones.filter((o) => o.votos > 0).sort((a, b) => b.votos - a.votos);
+      // Se respeta el tope, pero sin dejar fuera a quien empata con el último lugar.
+      const corte = ordenadas[tope - 1]?.votos;
+      const lista = ordenadas.filter((o, i) => i < tope || o.votos === corte);
       if (!lista.length) {
         doc.fillColor(GRIS).font('Helvetica-Oblique').fontSize(10).text('Aún no hay votos.', X + 12);
         doc.y += 8;
