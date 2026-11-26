@@ -428,6 +428,14 @@ function pintar() {
 }
 
 // ---------- exportar ----------
+$('btnPdf').addEventListener('click', () => {
+  // Se descarga con la misma sesión; respeta el filtro «Sin dudosos».
+  const a = h('a', { href: `/api/admin/reporte.pdf${est.dudosos === 'sin' ? '?sd=1' : ''}`, download: '' });
+  document.body.append(a);
+  a.click();
+  a.remove();
+});
+
 $('btnCsv').addEventListener('click', () => {
   const d = est.datos;
   if (!d) return;

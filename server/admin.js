@@ -2,6 +2,7 @@ import { createHash, randomBytes, scryptSync, timingSafeEqual } from 'node:crypt
 import { existsSync, readFileSync } from 'node:fs';
 import { ENCUESTAS } from './datos.js';
 import { crearLimitador } from './seguridad.js';
+import { crearReportePDF } from './reporte.js';
 
 const COOKIE = 'dgtic_admin';
 const DURACION = 8 * 60 * 60 * 1000;
@@ -27,6 +28,49 @@ function cargarCredenciales(ruta) {
 }
 
 const sha = (t) => createHash('sha256').update(String(t)).digest();
+
+export async function construirDatos(db, { filtros = [], desde = 0, sinDudosos = false } = {}) {
+  const filtrado = await db.panel(filtros, desde, sinDudosos);
+  const global = await db.panel([], 0);
+  const bloqueos = await db.bloqueos();
+  const mapa = new Map(filtrado.conteos.map((c) => [`${c.pregunta}\u0001${c.valor}`, c.n]));
+  const preguntas = ENCUESTAS.filter((e) => e.opciones).map((e) => ({
+    id: e.id,
+    seccion: e.seccion,
+    titulo: e.titulo,
+    icono: e.icono,
+    tipo: e.tipo,
+    max: e.max,
+    respondieron: filtrado.conteos
+      .filter((c) => c.pregunta === e.id)
+      .reduce((a, c) => a + (e.tipo === 'unica' ? c.n : 0), 0),
+    opciones: e.opciones.map((o) => ({ id: o.id, label: o.label, votos: mapa.get(`${e.id}\u0001${o.id}`) ?? 0 }))
+  }));
+  const lista = (clave) =>
+    filtrado.conteos
+      .filter((c) => c.pregunta === clave)
+      .map((c) => ({ valor: c.valor, n: c.n }))
+      .sort((a, b) => b.n - a.n || a.valor.localeCompare(b.valor, 'es'));
+  const textos = ENCUESTAS.flatMap((e) => {
+    const salida = [];
+    if (e.tipo === 'cancion') salida.push({ id: e.id, titulo: 'Canciones pedidas', respuestas: lista(e.id) });
+    if (e.otro) salida.push({ id: `${e.id}_otro`, titulo: `${e.titulo} · «Otro»`, respuestas: lista(`${e.id}_otro`) });
+    return salida;
+  });
+  return {
+    total: filtrado.total,
+    totalGlobal: global.total,
+    bloqueos,
+    dudosos: filtrado.dudosos,
+    dudososGlobal: global.dudosos,
+    sinDudosos,
+    filtros: filtros.map(([p, v]) => ({ pregunta: p, valor: v })),
+    preguntas,
+    textos,
+    tiempos: filtrado.tiempos,
+    generado: Date.now()
+  };
+}
 
 export function crearAdmin({ db, seg, json, leerCuerpo, cabeceras, rutaCredenciales }) {
   const creds = cargarCredenciales(rutaCredenciales);
@@ -75,47 +119,7 @@ export function crearAdmin({ db, seg, json, leerCuerpo, cabeceras, rutaCredencia
 
   async function datos(url) {
     const { filtros, desde } = filtrosDe(url);
-    const sinDudosos = url.searchParams.get('sd') === '1';
-    const filtrado = await db.panel(filtros, desde, sinDudosos);
-    const global = await db.panel([], 0);
-    const bloqueos = await db.bloqueos();
-    const mapa = new Map(filtrado.conteos.map((c) => [`${c.pregunta}\u0001${c.valor}`, c.n]));
-    const preguntas = ENCUESTAS.filter((e) => e.opciones).map((e) => ({
-      id: e.id,
-      seccion: e.seccion,
-      titulo: e.titulo,
-      icono: e.icono,
-      tipo: e.tipo,
-      max: e.max,
-      respondieron: filtrado.conteos
-        .filter((c) => c.pregunta === e.id)
-        .reduce((a, c) => a + (e.tipo === 'unica' ? c.n : 0), 0),
-      opciones: e.opciones.map((o) => ({ id: o.id, label: o.label, votos: mapa.get(`${e.id}\u0001${o.id}`) ?? 0 }))
-    }));
-    const lista = (clave) =>
-      filtrado.conteos
-        .filter((c) => c.pregunta === clave)
-        .map((c) => ({ valor: c.valor, n: c.n }))
-        .sort((a, b) => b.n - a.n || a.valor.localeCompare(b.valor, 'es'));
-    const textos = ENCUESTAS.flatMap((e) => {
-      const salida = [];
-      if (e.tipo === 'cancion') salida.push({ id: e.id, titulo: 'Canciones pedidas', respuestas: lista(e.id) });
-      if (e.otro) salida.push({ id: `${e.id}_otro`, titulo: `${e.titulo} · «Otro»`, respuestas: lista(`${e.id}_otro`) });
-      return salida;
-    });
-    return {
-      total: filtrado.total,
-      totalGlobal: global.total,
-      bloqueos,
-      dudosos: filtrado.dudosos,
-      dudososGlobal: global.dudosos,
-      sinDudosos,
-      filtros: filtros.map(([p, v]) => ({ pregunta: p, valor: v })),
-      preguntas,
-      textos,
-      tiempos: filtrado.tiempos,
-      generado: Date.now()
-    };
+    return construirDatos(db, { filtros, desde, sinDudosos: url.searchParams.get('sd') === '1' });
   }
 
   function notificar() {
@@ -153,6 +157,20 @@ export function crearAdmin({ db, seg, json, leerCuerpo, cabeceras, rutaCredencia
 
     if (req.method === 'GET' && ruta === '/api/admin/datos') {
       return json(res, 200, await datos(url), headers);
+    }
+
+    if (req.method === 'GET' && ruta === '/api/admin/reporte.pdf') {
+      const pdf = await crearReportePDF(await datos(url));
+      const dia = new Date().toISOString().slice(0, 10);
+      res.writeHead(200, {
+        ...cabeceras,
+        ...headers,
+        'Content-Type': 'application/pdf',
+        'Content-Length': pdf.length,
+        'Content-Disposition': `attachment; filename="resultados-encuesta-${dia}.pdf"`,
+        'Cache-Control': 'no-store'
+      });
+      return res.end(pdf);
     }
 
     if (req.method === 'GET' && ruta === '/api/admin/stream') {

@@ -64,6 +64,18 @@ bash /opt/invitacion/deploy/actualizar.sh
 
 Los datos (votos) viven en PostgreSQL y los secretos en `/etc/invitacion.env` y `/opt/invitacion/data`; ninguno se toca al actualizar.
 
+## Reporte PDF
+
+En el panel `/admin`, el botón **Descargar PDF** genera un reporte con los géneros ganadores
+(top 10 para bailar y para la comida), las canciones pedidas, los géneros escritos en «Otro» y el
+menú ganador. Respeta el filtro «Sin dudosos».
+
+También se puede generar directo en el servidor:
+
+```bash
+cd /opt/invitacion && set -a && . /etc/invitacion.env && set +a && node server/generar-reporte.js /root/resultados.pdf
+```
+
 ## Música de fondo
 
 La invitación reproduce en bucle `public/assets/musica/mix-navideno.mp3` cuando el invitado toca

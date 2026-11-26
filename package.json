@@ -8,13 +8,15 @@
     "start": "node server/index.js",
     "dev": "node --watch server/index.js",
     "admin:crear": "node server/crear-admin.js",
-    "prueba:voto": "node pruebas/voto-unico.mjs"
+    "prueba:voto": "node pruebas/voto-unico.mjs",
+    "reporte": "node server/generar-reporte.js"
   },
   "engines": {
     "node": ">=22.13"
   },
   "license": "MIT",
   "dependencies": {
+    "pdfkit": "^0.21.0",
     "pg": "^8.23.1"
   },
   "devDependencies": {
