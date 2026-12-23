@@ -59,8 +59,11 @@ export function crearRuleta(canvas, nombres, { alCambiarGajo, propio = -1 } = {}
 
       // Nombre en vertical hacia el borde
       ctx.save(); ctx.rotate(centro);
-      const texto = soyYo ? `${nombres[i]} (tú)` : nombres[i];
-      const disponible = Rc - Rh - R * (soyYo ? 0.27 : 0.12); // el candado no debe quedar bajo el botón central
+      // El nombre cabe entre el botón central y el borde; en el propio, el candado ocupa la punta.
+      const borde = Rc - R * 0.05;
+      const sitioCandado = soyYo ? R * 0.11 : 0;
+      const texto = nombres[i];
+      const disponible = borde - sitioCandado - (R * 0.26 + 16); // botón central y su aro
       let fuente = Math.min(R * 0.1, 22);
       ctx.font = `700 ${fuente}px "Bricolage Grotesque", system-ui, sans-serif`;
       const ancho = ctx.measureText(texto).width;
@@ -68,8 +71,8 @@ export function crearRuleta(canvas, nombres, { alCambiarGajo, propio = -1 } = {}
       ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
       ctx.fillStyle = soyYo ? '#ffd98a' : col.t;
       ctx.shadowColor = soyYo || col.t === '#fff6e5' ? 'rgba(0,0,0,.45)' : 'transparent'; ctx.shadowBlur = 3;
-      ctx.fillText(texto, Rc - R * 0.06, 0);
-      if (soyYo) candado(Rc - R * 0.06 - ctx.measureText(texto).width - R * 0.07, R * 0.085);
+      ctx.fillText(texto, borde - sitioCandado, 0);
+      if (soyYo) candado(borde - R * 0.04, R * 0.085);
       ctx.restore();
     }
 

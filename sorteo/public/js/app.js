@@ -1,5 +1,5 @@
 import { iniciarLuces, iniciarNieve, lanzarConfeti } from './fondo.js?v=2';
-import { crearRuleta } from './ruleta.js?v=3';
+import { crearRuleta } from './ruleta.js?v=4';
 
 const $ = (id) => document.getElementById(id);
 const clave = location.pathname.match(/^\/s\/([A-Za-z0-9_-]{16,64})\/?$/)?.[1];
@@ -156,8 +156,11 @@ async function iniciar() {
   }
   if (estado.usado) return ver('v-usado');
 
-  $('saludo').innerHTML = `Hola, <b></b>`;
-  $('saludo').querySelector('b').textContent = estado.nombre;
+  // Bienvenida con su nombre, en la portada y arriba de la ruleta
+  for (const id of ['portada-nombre', 'saludo']) {
+    $(id).innerHTML = 'Te damos la bienvenida <b></b>';
+    $(id).querySelector('b').textContent = estado.nombre;
+  }
   $('saludo').hidden = false;
   ver('v-ruleta');
 
