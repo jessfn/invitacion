@@ -1,5 +1,6 @@
 import { createServer } from 'node:http';
-import { readFile } from 'node:fs/promises';
+import { readFile, stat } from 'node:fs/promises';
+import { createReadStream } from 'node:fs';
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize, extname, sep } from 'node:path';
@@ -17,9 +18,9 @@ const db = await abrirBase({ url: process.env.DATABASE_URL, dirDatos: join(RAIZ,
 
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
-  '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.webmanifest': 'application/manifest+json'
+  '.svg': 'image/svg+xml', '.png': 'image/png', '.mp3': 'audio/mpeg', '.ico': 'image/x-icon', '.webmanifest': 'application/manifest+json'
 };
-const CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'";
+const CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; media-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'";
 const CABECERAS = {
   'Content-Security-Policy': CSP,
   'X-Content-Type-Options': 'nosniff',
@@ -128,13 +129,25 @@ async function estatico(req, res, ruta) {
   const archivo = normalize(join(PUBLICO, rel));
   if (archivo !== PUBLICO && !archivo.startsWith(PUBLICO + sep)) { res.writeHead(403); return res.end(); }
   try {
+    const tipo = MIME[extname(archivo)] ?? 'application/octet-stream';
+    // El audio se sirve con Range: Safari y iOS lo exigen para reproducir y repetir un mp3.
+    if (archivo.endsWith('.mp3')) {
+      const { size } = await stat(archivo);
+      const r = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range ?? '');
+      const base = { ...CABECERAS, 'Content-Type': tipo, 'Accept-Ranges': 'bytes', 'Cache-Control': 'public, max-age=86400' };
+      if (r) {
+        const ini = r[1] === '' ? Math.max(0, size - Number(r[2])) : Number(r[1]);
+        const fin = r[1] === '' || r[2] === '' ? size - 1 : Math.min(Number(r[2]), size - 1);
+        if (ini > fin || ini >= size) { res.writeHead(416, { ...base, 'Content-Range': `bytes */${size}` }); return res.end(); }
+        res.writeHead(206, { ...base, 'Content-Range': `bytes ${ini}-${fin}/${size}`, 'Content-Length': fin - ini + 1 });
+        return req.method === 'HEAD' ? res.end() : createReadStream(archivo, { start: ini, end: fin }).pipe(res);
+      }
+      res.writeHead(200, { ...base, 'Content-Length': size });
+      return req.method === 'HEAD' ? res.end() : createReadStream(archivo).pipe(res);
+    }
     const datos = await readFile(archivo);
     const esPagina = archivo.endsWith('.html');
-    res.writeHead(200, {
-      ...CABECERAS,
-      'Content-Type': MIME[extname(archivo)] ?? 'application/octet-stream',
-      'Cache-Control': esPagina ? 'no-store' : 'public, max-age=3600'
-    });
+    res.writeHead(200, { ...CABECERAS, 'Content-Type': tipo, 'Cache-Control': esPagina ? 'no-store' : 'public, max-age=3600' });
     res.end(req.method === 'HEAD' ? undefined : datos);
   } catch {
     res.writeHead(404, { ...CABECERAS, 'Content-Type': 'text/plain; charset=utf-8' });

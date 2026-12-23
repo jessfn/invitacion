@@ -105,6 +105,9 @@ h1 em { font-family: var(--serif); font-style: italic; font-weight: 700; backgro
 .sonido[aria-pressed='false'] { opacity: .55; }
 @media (min-width: 560px) { .sonido { right: -36px; } }
 
+/* ---------- Aviso de música ---------- */
+.aviso-musica { position: fixed; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 40; padding: 11px 18px; border-radius: 999px; border: 1px solid rgba(255, 217, 138, .5); background: rgba(6, 32, 26, .82); color: var(--oro); font: 600 .9rem var(--fuente); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); cursor: pointer; animation: entra .6s var(--ease) .5s both, latido 2.4s ease-in-out 1.5s infinite; }
+
 /* ---------- Resultado ---------- */
 .modal { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 20px; background: rgba(2, 10, 7, .72); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); animation: fundido .5s ease both; overflow-y: auto; }
 @keyframes fundido { from { opacity: 0; } }

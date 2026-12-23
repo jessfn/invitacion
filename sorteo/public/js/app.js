@@ -13,33 +13,87 @@ function ver(id) {
   for (const v of document.querySelectorAll('.vista')) v.hidden = v.id !== id;
 }
 
-// ----- Sonido (opcional): un "tic" por cada gajo que pasa bajo el puntero -----
+// ----- Música de fondo (siempre, en bucle) y efectos -----
+// Los navegadores no dejan sonar nada sin un toque del usuario: se intenta al cargar y, si lo bloquean,
+// empieza en el primer toque o tecla (antes de que alcancen a girar).
+const musica = new Audio(new URL('../assets/musica/mix-navideno.mp3?v=1', import.meta.url).href);
+musica.loop = true;
+musica.preload = 'auto';
+const VOLUMEN = 0.6;
+musica.volume = VOLUMEN;
+
 let audio = null;
 let sonando = true;
 const botonSonido = $('sonido');
+
+function contexto() {
+  try { audio ??= new (window.AudioContext || window.webkitAudioContext)(); audio.resume?.(); } catch { /* sin audio */ }
+  return audio;
+}
+function volumenMusica(v, ms = 400) {
+  const desde = musica.volume, t0 = performance.now();
+  const paso = (t) => {
+    const p = Math.min(1, (t - t0) / ms);
+    musica.volume = Math.max(0, Math.min(1, desde + (v - desde) * p));
+    if (p < 1) requestAnimationFrame(paso);
+  };
+  requestAnimationFrame(paso);
+}
+function arrancarMusica() {
+  if (!sonando) return Promise.resolve();
+  return musica.play().then(() => { $('aviso-musica').hidden = true; removerGestos(); }).catch(() => { $('aviso-musica').hidden = false; });
+}
+const gestos = ['pointerdown', 'keydown', 'touchstart'];
+const alGesto = () => { contexto(); arrancarMusica(); };
+function removerGestos() { for (const g of gestos) removeEventListener(g, alGesto, true); }
+for (const g of gestos) addEventListener(g, alGesto, true);
+arrancarMusica();
+
 botonSonido.addEventListener('click', () => {
   sonando = !sonando;
   botonSonido.setAttribute('aria-pressed', String(sonando));
   botonSonido.textContent = sonando ? '🔊' : '🔇';
+  if (sonando) arrancarMusica(); else musica.pause();
 });
+
 function tic(fuerza) {
-  if (!sonando) return;
+  if (!sonando || !audio) return;
   try {
-    audio ??= new (window.AudioContext || window.webkitAudioContext)();
     const t = audio.currentTime, o = audio.createOscillator(), g = audio.createGain();
     o.type = 'triangle'; o.frequency.setValueAtTime(900 + fuerza * 500, t); o.frequency.exponentialRampToValueAtTime(380, t + 0.05);
-    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.16, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.07);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.12, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.07);
     o.connect(g).connect(audio.destination); o.start(t); o.stop(t + 0.08);
-  } catch { /* sin audio, no pasa nada */ }
+  } catch { /* sin audio */ }
 }
-function campana() {
+
+// Sonido de sorpresa feliz: "pop", arpegio brillante ascendente, acorde final y chispitas.
+function sorpresa() {
   if (!sonando || !audio) return;
-  [880, 1318, 1760].forEach((f, i) => {
-    const t = audio.currentTime + i * 0.13, o = audio.createOscillator(), g = audio.createGain();
-    o.type = 'sine'; o.frequency.value = f;
-    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.13, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.2);
-    o.connect(g).connect(audio.destination); o.start(t); o.stop(t + 1.3);
-  });
+  const ctx = audio, ahora = ctx.currentTime + 0.02;
+  const salida = ctx.createGain(); salida.gain.value = 0.9; salida.connect(ctx.destination);
+  const nota = (f, t, dur, tipo = 'triangle', vol = 0.2) => {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = tipo; o.frequency.setValueAtTime(f, ahora + t);
+    g.gain.setValueAtTime(0.0001, ahora + t);
+    g.gain.exponentialRampToValueAtTime(vol, ahora + t + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, ahora + t + dur);
+    o.connect(g).connect(salida); o.start(ahora + t); o.stop(ahora + t + dur + 0.05);
+  };
+  // pop inicial
+  const pop = ctx.createOscillator(), gp = ctx.createGain();
+  pop.frequency.setValueAtTime(700, ahora); pop.frequency.exponentialRampToValueAtTime(140, ahora + 0.12);
+  gp.gain.setValueAtTime(0.4, ahora); gp.gain.exponentialRampToValueAtTime(0.0001, ahora + 0.14);
+  pop.connect(gp).connect(salida); pop.start(ahora); pop.stop(ahora + 0.16);
+  // arpegio de Do mayor subiendo: C5 E5 G5 C6 E6
+  [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => { nota(f, 0.1 + i * 0.085, 0.5, 'triangle', 0.2); nota(f * 2, 0.1 + i * 0.085, 0.3, 'sine', 0.06); });
+  // acorde final alegre
+  [523.25, 659.25, 783.99, 1046.5, 1567.98].forEach((f) => nota(f, 0.58, 1.6, 'triangle', 0.11));
+  nota(2093, 0.58, 1.2, 'sine', 0.05);
+  // chispitas
+  for (let i = 0; i < 9; i++) nota(1800 + Math.random() * 2400, 0.75 + i * 0.075 + Math.random() * 0.04, 0.18, 'sine', 0.05);
+  // la música baja un momento para que se oiga la sorpresa
+  volumenMusica(VOLUMEN * 0.22, 200);
+  setTimeout(() => volumenMusica(VOLUMEN, 1800), 2300);
 }
 
 // ----- Resultado -----
@@ -48,7 +102,7 @@ function mostrarResultado(r) {
   $('res-talla').textContent = r.talla;
   $('resultado').hidden = false;
   lanzarConfeti($('confeti'));
-  campana();
+  sorpresa();
   $('guardado').focus({ preventScroll: true });
 }
 
@@ -111,7 +165,7 @@ async function iniciar() {
     ocupado = true;
     $('girar').disabled = true;
     $('ayuda').style.opacity = '0';
-    try { audio ??= new (window.AudioContext || window.webkitAudioContext)(); audio.resume?.(); } catch { /* sin audio */ }
+    contexto();
     let r;
     try {
       const resp = await fetch(`/api/girar/${clave}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });

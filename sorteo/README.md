@@ -17,6 +17,14 @@ Vive en su propio subdominio, `https://sorteonavidad.minvitacion.cloud`, y es in
   (se respalda en `sessionStorage`, no se comparte entre dispositivos).
 - Cada giro se guarda en una transacción con la tabla bloqueada: dos giros simultáneos no se pisan.
 
+## Sonido
+
+- Suena **siempre** de fondo el mix navideño (`public/assets/musica/mix-navideno.mp3`), en bucle. Para cambiarlo
+  reemplaza ese archivo y sube el `?v=` en `public/js/app.js`.
+- Los navegadores no permiten audio sin un toque: se intenta al abrir la página y, si lo bloquean, empieza en el
+  primer toque (mientras tanto aparece «Toca para activar la música»).
+- Al salir el resultado suena un efecto de sorpresa feliz y la música baja un momento. El botón 🔊 silencia todo.
+
 ## Participantes y tallas
 
 Están en [`server/participantes.js`](server/participantes.js) (las tallas de la libreta). Edita ahí **antes**
