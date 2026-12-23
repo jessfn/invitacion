@@ -14,17 +14,15 @@ function ver(id) {
 }
 
 // ----- Música de fondo (siempre, en bucle) y efectos -----
-// Los navegadores no dejan sonar nada sin un toque del usuario: se intenta al cargar y, si lo bloquean,
-// empieza en el primer toque o tecla (antes de que alcancen a girar).
-const musica = new Audio(new URL('../assets/musica/mix-navideno.mp3?v=1', import.meta.url).href);
+// La música no se puede apagar desde la página. Los navegadores exigen un toque para dejarla sonar:
+// por eso hay una portada con un botón. El volumen bajo va grabado en el mp3 (iPhone ignora el del código).
+const musica = new Audio(new URL('../assets/musica/mix-navideno.mp3?v=2', import.meta.url).href);
 musica.loop = true;
 musica.preload = 'auto';
-const VOLUMEN = 0.6;
+const VOLUMEN = 0.7;
 musica.volume = VOLUMEN;
 
 let audio = null;
-let sonando = true;
-const botonSonido = $('sonido');
 
 function contexto() {
   try { audio ??= new (window.AudioContext || window.webkitAudioContext)(); audio.resume?.(); } catch { /* sin audio */ }
@@ -40,24 +38,30 @@ function volumenMusica(v, ms = 400) {
   requestAnimationFrame(paso);
 }
 function arrancarMusica() {
-  if (!sonando) return Promise.resolve();
-  return musica.play().then(() => { $('aviso-musica').hidden = true; removerGestos(); }).catch(() => { $('aviso-musica').hidden = false; });
+  if (musica.paused) musica.play().catch(() => {});
 }
-const gestos = ['pointerdown', 'keydown', 'touchstart'];
-const alGesto = () => { contexto(); arrancarMusica(); };
-function removerGestos() { for (const g of gestos) removeEventListener(g, alGesto, true); }
-for (const g of gestos) addEventListener(g, alGesto, true);
-arrancarMusica();
+// Si el teléfono la interrumpe (llamada, cambio de app), vuelve con el siguiente toque o al regresar.
+for (const g of ['pointerdown', 'keydown']) addEventListener(g, () => { contexto(); arrancarMusica(); }, true);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && entro) arrancarMusica(); });
 
-botonSonido.addEventListener('click', () => {
-  sonando = !sonando;
-  botonSonido.setAttribute('aria-pressed', String(sonando));
-  botonSonido.textContent = sonando ? '🔊' : '🔇';
-  if (sonando) arrancarMusica(); else musica.pause();
+// Portada: aparece al instante mientras lo demás carga por detrás.
+let entro = false;
+const entrada = new Promise((ok) => {
+  if (!clave) return ok();
+  $('portada').hidden = false;
+  $('entrar').addEventListener('click', () => {
+    entro = true;
+    contexto();
+    arrancarMusica();
+    $('portada').hidden = true;
+    ok();
+  });
 });
+const fuentes = $('fuentes');
+if (fuentes) fuentes.media = 'all';
 
 function tic(fuerza) {
-  if (!sonando || !audio) return;
+  if (!audio) return;
   try {
     const t = audio.currentTime, o = audio.createOscillator(), g = audio.createGain();
     o.type = 'triangle'; o.frequency.setValueAtTime(900 + fuerza * 500, t); o.frequency.exponentialRampToValueAtTime(380, t + 0.05);
@@ -68,7 +72,7 @@ function tic(fuerza) {
 
 // Sonido de sorpresa feliz: "pop", arpegio brillante ascendente, acorde final y chispitas.
 function sorpresa() {
-  if (!sonando || !audio) return;
+  if (!audio) return;
   const ctx = audio, ahora = ctx.currentTime + 0.02;
   const salida = ctx.createGain(); salida.gain.value = 0.9; salida.connect(ctx.destination);
   const nota = (f, t, dur, tipo = 'triangle', vol = 0.2) => {
@@ -130,7 +134,7 @@ async function iniciar() {
 
   // Si ya giró en esta pestaña y la recargó antes de guardar el resultado, se lo mostramos otra vez.
   const previo = JSON.parse(sessionStorage.getItem(GUARDADO) ?? 'null');
-  if (previo) { ver('v-usado'); $('v-usado').hidden = true; mostrarResultado(previo); return; }
+  if (previo) { ver('v-usado'); $('v-usado').hidden = true; await entrada; mostrarResultado(previo); return; }
 
   let estado;
   try {

@@ -27,7 +27,7 @@ h1, h2, p { margin: 0; }
   radial-gradient(90% 60% at 100% 100%, #5c0a1f 0%, transparent 65%),
   radial-gradient(80% 60% at 0% 90%, #07382a 0%, transparent 60%),
   linear-gradient(180deg, #06201a, #04150f); overflow: hidden; }
-.aurora { position: absolute; width: 70vmax; height: 70vmax; border-radius: 50%; filter: blur(70px); opacity: .5; will-change: transform; }
+.aurora { position: absolute; width: 70vmax; height: 70vmax; border-radius: 50%; opacity: .5; will-change: transform; }
 .a1 { left: -25vmax; top: -30vmax; background: radial-gradient(circle, rgba(52, 211, 153, .55), transparent 65%); animation: flota1 22s ease-in-out infinite alternate; }
 .a2 { right: -30vmax; top: 10vmax; background: radial-gradient(circle, rgba(212, 20, 58, .45), transparent 65%); animation: flota2 26s ease-in-out infinite alternate; }
 .a3 { left: 5vmax; bottom: -40vmax; background: radial-gradient(circle, rgba(255, 217, 138, .28), transparent 65%); animation: flota1 30s ease-in-out infinite alternate-reverse; }
@@ -63,7 +63,7 @@ h1 em { font-family: var(--serif); font-style: italic; font-weight: 700; backgro
 @keyframes entra { from { opacity: 0; transform: translateY(18px); } }
 
 .vista { width: 100%; max-width: 520px; animation: entra .8s var(--ease) .15s both; }
-.tarjeta { background: var(--vidrio); border: 1px solid var(--borde); border-radius: 26px; padding: 34px 26px; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); box-shadow: 0 30px 80px -30px rgba(0, 0, 0, .6), inset 0 1px 0 rgba(255, 255, 255, .12); }
+.tarjeta { background: var(--vidrio); border: 1px solid var(--borde); border-radius: 26px; padding: 34px 26px; box-shadow: 0 30px 80px -30px rgba(0, 0, 0, .6), inset 0 1px 0 rgba(255, 255, 255, .12); }
 .centro { text-align: center; display: grid; gap: 10px; justify-items: center; }
 .tarjeta h2 { font-size: 1.5rem; font-weight: 800; letter-spacing: -.02em; }
 .tarjeta p { color: var(--suave); }
@@ -101,14 +101,16 @@ h1 em { font-family: var(--serif); font-style: italic; font-weight: 700; backgro
 .centro-girar:focus-visible { outline: 3px solid #fff; outline-offset: 6px; }
 .ayuda { text-align: center; color: var(--suave); max-width: 32ch; transition: opacity .4s; }
 .ayuda b { color: var(--oro); }
-.sonido { position: absolute; right: 0; top: -6px; width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--borde); background: var(--vidrio); color: var(--texto); font-size: 1.1rem; cursor: pointer; backdrop-filter: blur(8px); }
-.sonido[aria-pressed='false'] { opacity: .55; }
-@media (min-width: 560px) { .sonido { right: -36px; } }
+.portada { position: fixed; inset: 0; z-index: 55; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; text-align: center; background: radial-gradient(120% 70% at 50% 0%, #0f5a3f 0%, transparent 65%), linear-gradient(180deg, #06201a, #04150f); }
+.portada[hidden] { display: none; }
+.portada p { margin: 0; }
+.portada-regalo { font-size: 4.5rem; line-height: 1; }
+.portada-sobre { letter-spacing: .3em; text-transform: uppercase; font-size: .72rem; color: var(--oro); }
+.portada-titulo { font-size: clamp(2rem, 9vw, 3rem); font-weight: 800; line-height: 1.1; }
+.portada-titulo em { font-family: var(--serif); color: var(--oro); }
+.portada .boton { flex: none; padding: 16px 34px; font-size: 1.1rem; }
+.portada-nota { font-size: .9rem; opacity: .75; }
 
-/* ---------- Aviso de música ---------- */
-.aviso-musica { position: fixed; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 40; padding: 11px 18px; border-radius: 999px; border: 1px solid rgba(255, 217, 138, .5); background: rgba(6, 32, 26, .82); color: var(--oro); font: 600 .9rem var(--fuente); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); cursor: pointer; animation: entra .6s var(--ease) .5s both, latido 2.4s ease-in-out 1.5s infinite; }
-
-/* ---------- Resultado ---------- */
 .modal { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 20px; background: rgba(2, 10, 7, .72); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); animation: fundido .5s ease both; overflow-y: auto; }
 @keyframes fundido { from { opacity: 0; } }
 .res-tarjeta { position: relative; width: min(100%, 430px); text-align: center; padding: 44px 26px 26px; border-radius: 30px; background: linear-gradient(165deg, rgba(255, 246, 229, .16), rgba(255, 255, 255, .05)); border: 1px solid rgba(255, 217, 138, .45); box-shadow: 0 0 0 1px rgba(0, 0, 0, .3), 0 40px 90px -20px rgba(0, 0, 0, .8), 0 0 80px -10px rgba(255, 217, 138, .35), inset 0 1px 0 rgba(255, 255, 255, .25); animation: tarjeta .9s cubic-bezier(.34, 1.56, .64, 1) both; }

@@ -8,10 +8,19 @@
   <title>Sorteo navideño de pantuflas</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=Fraunces:ital,opsz,wght@1,9..144,500..800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/sorteo.css">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=Fraunces:ital,opsz,wght@1,9..144,500..800&display=swap" rel="stylesheet" media="print" id="fuentes">
+  <link rel="stylesheet" href="/css/sorteo.css?v=2">
+  <link rel="modulepreload" href="/js/fondo.js">
+  <link rel="modulepreload" href="/js/ruleta.js">
 </head>
 <body>
+  <div class="portada" id="portada" hidden>
+    <div class="portada-regalo" aria-hidden="true">🎁</div>
+    <p class="portada-sobre">Intercambio de Fin de Año</p>
+    <p class="portada-titulo">Sorteo <em>navideño</em></p>
+    <button class="boton" id="entrar" type="button">Abrir mi sorteo</button>
+    <p class="portada-nota">Sube el volumen 🎶</p>
+  </div>
   <div class="cielo" aria-hidden="true"><i class="aurora a1"></i><i class="aurora a2"></i><i class="aurora a3"></i></div>
   <canvas id="nieve" aria-hidden="true"></canvas>
   <div class="luces" id="luces" aria-hidden="true"></div>
@@ -48,7 +57,6 @@
         <button class="centro-girar" id="girar" type="button" aria-label="Girar la ruleta"><span>GIRAR</span></button>
       </div>
       <p class="ayuda" id="ayuda">Toca <b>GIRAR</b> y descubre a quién le regalarás unas pantuflas 🥿</p>
-      <button class="sonido" id="sonido" type="button" aria-pressed="true" title="Sonido">🔊</button>
     </section>
   </main>
 
@@ -68,8 +76,7 @@
       </div>
     </div>
   </div>
-  <button class="aviso-musica" id="aviso-musica" type="button" hidden>🎵 Toca para activar la música</button>
   <canvas id="confeti" aria-hidden="true"></canvas>
-  <script type="module" src="/js/app.js"></script>
+  <script type="module" src="/js/app.js?v=2"></script>
 </body>
 </html>
