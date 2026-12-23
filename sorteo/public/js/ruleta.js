@@ -8,7 +8,7 @@ const COLORES = [
 ];
 const mod = (a, n) => ((a % n) + n) % n;
 
-export function crearRuleta(canvas, nombres, { alCambiarGajo } = {}) {
+export function crearRuleta(canvas, nombres, { alCambiarGajo, propio = -1 } = {}) {
   const ctx = canvas.getContext('2d');
   const n = nombres.length;
   const gajo = DOS_PI / n;
@@ -52,19 +52,23 @@ export function crearRuleta(canvas, nombres, { alCambiarGajo } = {}) {
       g.addColorStop(0, col.f[0]); g.addColorStop(1, col.f[1]);
       ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, Rc, centro - gajo / 2, centro + gajo / 2); ctx.closePath();
       ctx.fillStyle = g; ctx.fill();
+      // El gajo de quien abrió el enlace va apagado: nunca le puede tocar.
+      const soyYo = i === propio;
+      if (soyYo) { ctx.fillStyle = 'rgba(22, 30, 28, .8)'; ctx.fill(); }
       ctx.strokeStyle = 'rgba(255, 246, 229, .55)'; ctx.lineWidth = 1.4; ctx.stroke();
 
       // Nombre en vertical hacia el borde
       ctx.save(); ctx.rotate(centro);
-      const disponible = Rc - Rh - R * 0.12;
+      const texto = soyYo ? `🔒 ${nombres[i]} (tú)` : nombres[i];
+      const disponible = Rc - Rh - R * (soyYo ? 0.22 : 0.12); // el candado no debe quedar bajo el botón central
       let fuente = Math.min(R * 0.1, 22);
       ctx.font = `700 ${fuente}px "Bricolage Grotesque", system-ui, sans-serif`;
-      const ancho = ctx.measureText(nombres[i]).width;
+      const ancho = ctx.measureText(texto).width;
       if (ancho > disponible) { fuente *= disponible / ancho; ctx.font = `700 ${fuente}px "Bricolage Grotesque", system-ui, sans-serif`; }
       ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
-      ctx.fillStyle = col.t;
-      ctx.shadowColor = col.t === '#fff6e5' ? 'rgba(0,0,0,.45)' : 'transparent'; ctx.shadowBlur = 3;
-      ctx.fillText(nombres[i], Rc - R * 0.06, 0);
+      ctx.fillStyle = soyYo ? '#ffd98a' : col.t;
+      ctx.shadowColor = soyYo || col.t === '#fff6e5' ? 'rgba(0,0,0,.45)' : 'transparent'; ctx.shadowBlur = 3;
+      ctx.fillText(texto, Rc - R * 0.06, 0);
       ctx.restore();
     }
 

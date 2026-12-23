@@ -1,5 +1,5 @@
 import { iniciarLuces, iniciarNieve, lanzarConfeti } from './fondo.js';
-import { crearRuleta } from './ruleta.js';
+import { crearRuleta } from './ruleta.js?v=2';
 
 const $ = (id) => document.getElementById(id);
 const clave = location.pathname.match(/^\/s\/([A-Za-z0-9_-]{16,64})\/?$/)?.[1];
@@ -154,6 +154,7 @@ async function iniciar() {
   ver('v-ruleta');
 
   const ruleta = crearRuleta($('ruleta'), estado.nombres, {
+    propio: estado.nombres.indexOf(estado.nombre),
     alCambiarGajo(fuerza) {
       tic(fuerza);
       $('puntero').animate(
