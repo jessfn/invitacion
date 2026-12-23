@@ -17,7 +17,7 @@ export function iniciarNieve(canvas) {
   const ctx = canvas.getContext('2d');
   let w = 0, h = 0, copos = [];
   const crear = () => {
-    const cantidad = Math.min(130, Math.round((w * h) / 9000));
+    const cantidad = Math.min(60, Math.round((w * h) / 18000));
     copos = Array.from({ length: cantidad }, () => {
       const z = Math.random(); // profundidad: más lejos = más pequeño y lento
       return { x: Math.random() * w, y: Math.random() * h, r: 0.8 + z * 3.2, v: 18 + z * 55, fase: Math.random() * 6.28, z };

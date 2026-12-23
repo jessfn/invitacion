@@ -59,8 +59,8 @@ export function crearRuleta(canvas, nombres, { alCambiarGajo, propio = -1 } = {}
 
       // Nombre en vertical hacia el borde
       ctx.save(); ctx.rotate(centro);
-      const texto = soyYo ? `🔒 ${nombres[i]} (tú)` : nombres[i];
-      const disponible = Rc - Rh - R * (soyYo ? 0.22 : 0.12); // el candado no debe quedar bajo el botón central
+      const texto = soyYo ? `${nombres[i]} (tú)` : nombres[i];
+      const disponible = Rc - Rh - R * (soyYo ? 0.27 : 0.12); // el candado no debe quedar bajo el botón central
       let fuente = Math.min(R * 0.1, 22);
       ctx.font = `700 ${fuente}px "Bricolage Grotesque", system-ui, sans-serif`;
       const ancho = ctx.measureText(texto).width;
@@ -69,6 +69,7 @@ export function crearRuleta(canvas, nombres, { alCambiarGajo, propio = -1 } = {}
       ctx.fillStyle = soyYo ? '#ffd98a' : col.t;
       ctx.shadowColor = soyYo || col.t === '#fff6e5' ? 'rgba(0,0,0,.45)' : 'transparent'; ctx.shadowBlur = 3;
       ctx.fillText(texto, Rc - R * 0.06, 0);
+      if (soyYo) candado(Rc - R * 0.06 - ctx.measureText(texto).width - R * 0.07, R * 0.085);
       ctx.restore();
     }
 
@@ -88,11 +89,20 @@ export function crearRuleta(canvas, nombres, { alCambiarGajo, propio = -1 } = {}
     ctx.restore();
   }
 
+  // Candado vectorial (sin emojis), centrado en (x, 0)
+  function candado(x, s) {
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = ctx.fillStyle = '#ffd98a';
+    ctx.lineWidth = s * 0.14;
+    ctx.beginPath(); ctx.arc(x, -s * 0.12, s * 0.23, Math.PI, 0); ctx.stroke();
+    ctx.beginPath(); ctx.rect(x - s * 0.36, -s * 0.12, s * 0.72, s * 0.52); ctx.fill();
+  }
+
   let ultimoGajo = -1;
   function gajoBajoPuntero() { return Math.floor(mod(-angulo, DOS_PI) / gajo) % n; }
 
   // Gira hasta dejar el gajo `indice` bajo el puntero (arriba). Devuelve una promesa al detenerse.
-  function girarA(indice, { duracion = 7200 } = {}) {
+  function girarA(indice, { duracion = 5600 } = {}) {
     return new Promise((resolver) => {
       girando = true; ganador = -1;
       const desde = angulo;
@@ -118,8 +128,14 @@ export function crearRuleta(canvas, nombres, { alCambiarGajo, propio = -1 } = {}
   function marcarGanador(indice) { ganador = indice; }
 
   ajustar();
-  addEventListener('resize', () => { ajustar(); });
-  const bucle = (t) => { if (!girando) dibujar(t); requestAnimationFrame(bucle); };
+  let parpadeo = -1;
+  addEventListener('resize', () => { ajustar(); parpadeo = -1; });
+  // En reposo solo se repinta cuando cambian los focos (o brilla el ganador): no gasta batería.
+  const bucle = (t) => {
+    const paso = Math.floor(t / (ganador >= 0 ? 50 : 600));
+    if (!girando && paso !== parpadeo) { parpadeo = paso; dibujar(t); }
+    requestAnimationFrame(bucle);
+  };
   requestAnimationFrame(bucle);
   // Primer cuadro sin esperar a que cargue la tipografía; se repinta solo cuando ya está lista.
   document.fonts?.ready.then(() => dibujar());

@@ -1,6 +1,6 @@
 const $ = (id) => document.getElementById(id);
 let enlaces = [];
-const mensaje = (e) => `¡Hola ${e.nombre}! 🎄 Este es tu enlace PERSONAL para girar la ruleta del sorteo navideño de pantuflas: ${e.url}\nSolo se puede usar una vez y es secreto. Cuando salga tu resultado, ¡guárdalo! (captura de pantalla o anótalo), porque después ya no se puede volver a ver. 🤫`;
+const mensaje = (e) => `¡Hola ${e.nombre}! Este es tu enlace PERSONAL para girar la ruleta del sorteo navideño de pantuflas: ${e.url}\nSolo se puede usar una vez y es secreto. Cuando salga tu resultado, ¡guárdalo! (captura de pantalla o anótalo), porque después ya no se puede volver a ver. 🤫`;
 
 async function cargar(clave) {
   const r = await fetch('/api/admin/enlaces', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ clave }) });
@@ -19,7 +19,7 @@ function pintar(d) {
     li.innerHTML = '<div class="quien"><b></b><small></small></div><span class="estado"></span><button type="button" data-copiar>Copiar enlace</button><a target="_blank" rel="noopener">WhatsApp</a>';
     li.querySelector('b').textContent = e.nombre;
     li.querySelector('small').textContent = `talla ${e.talla}`;
-    li.querySelector('.estado').textContent = e.giro ? '✓ Ya giró' : 'Pendiente';
+    li.querySelector('.estado').textContent = e.giro ? 'Ya giró' : 'Pendiente';
     li.querySelector('a').href = `https://wa.me/?text=${encodeURIComponent(mensaje(e))}`;
     li.querySelector('[data-copiar]').dataset.i = i;
     return li;

@@ -1,5 +1,5 @@
-import { iniciarLuces, iniciarNieve, lanzarConfeti } from './fondo.js';
-import { crearRuleta } from './ruleta.js?v=2';
+import { iniciarLuces, iniciarNieve, lanzarConfeti } from './fondo.js?v=2';
+import { crearRuleta } from './ruleta.js?v=3';
 
 const $ = (id) => document.getElementById(id);
 const clave = location.pathname.match(/^\/s\/([A-Za-z0-9_-]{16,64})\/?$/)?.[1];
@@ -113,19 +113,27 @@ function mostrarResultado(r) {
 $('copiar').addEventListener('click', async (e) => {
   const r = JSON.parse(sessionStorage.getItem(GUARDADO) ?? 'null');
   if (!r) return;
-  const texto = `Me tocó regalarle pantuflas a ${r.nombre} (talla ${r.talla}) 🎁`;
-  try { await navigator.clipboard.writeText(texto); e.target.textContent = '¡Copiado!'; } catch { e.target.textContent = 'Anótalo ✍️'; }
-  setTimeout(() => { e.target.textContent = 'Copiar'; }, 1800);
+  const texto = `Me tocó regalarle pantuflas a ${r.nombre} (talla ${r.talla})`;
+  const etiqueta = e.currentTarget.querySelector('span');
+  try { await navigator.clipboard.writeText(texto); etiqueta.textContent = '¡Copiado!'; } catch { etiqueta.textContent = 'Anótalo'; }
+  setTimeout(() => { etiqueta.textContent = 'Copiar'; }, 1800);
 });
 
-$('guardado').addEventListener('click', () => {
-  if (!confirm('¿Seguro que ya lo guardaste? Después ya no podrás volver a verlo.')) return;
+let porConfirmar = 0;
+$('guardado').addEventListener('click', (e) => {
+  const etiqueta = e.currentTarget.querySelector('span');
+  if (!porConfirmar) {
+    etiqueta.textContent = '¿Seguro? Toca otra vez';
+    porConfirmar = setTimeout(() => { porConfirmar = 0; etiqueta.textContent = 'Ya lo guardé'; }, 3500);
+    return;
+  }
+  clearTimeout(porConfirmar);
   sessionStorage.removeItem(GUARDADO);
   $('resultado').hidden = true;
   $('saludo').hidden = true;
   ver('v-usado');
-  $('v-usado').querySelector('h2').textContent = '¡Listo! Feliz Navidad 🎄';
-  $('v-usado').querySelector('p').textContent = 'Tu resultado se eliminó de este enlace y nadie más puede verlo. Guarda el secreto hasta el día del intercambio. 🤫';
+  $('v-usado').querySelector('h2').textContent = '¡Listo! Feliz Navidad';
+  $('v-usado').querySelector('p').textContent = 'Tu resultado se eliminó de este enlace y nadie más puede verlo. Guarda el secreto hasta el día del intercambio.';
 });
 
 // ----- Flujo principal -----
@@ -148,7 +156,7 @@ async function iniciar() {
   }
   if (estado.usado) return ver('v-usado');
 
-  $('saludo').innerHTML = `Hola, <b></b> 👋`;
+  $('saludo').innerHTML = `Hola, <b></b>`;
   $('saludo').querySelector('b').textContent = estado.nombre;
   $('saludo').hidden = false;
   ver('v-ruleta');
