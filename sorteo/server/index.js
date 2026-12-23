@@ -5,7 +5,7 @@ import { createHash, timingSafeEqual } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize, extname, sep } from 'node:path';
 import { abrirBase } from './db.js';
-import { PARTICIPANTES } from './participantes.js';
+import { PARTICIPANTES, SALUDOS } from './participantes.js';
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PUBLICO = join(RAIZ, 'public');
@@ -106,7 +106,7 @@ async function api(req, res, ruta) {
     if (!yo) return json(res, 404, { error: 'Enlace no válido.' });
     // Un enlace ya usado no revela nada: ni el nombre de su dueño ni a quién le tocó.
     if (yo.giro) return json(res, 200, { usado: true });
-    return json(res, 200, { usado: false, nombre: yo.nombre, nombres: await db.nombres() });
+    return json(res, 200, { usado: false, nombre: yo.nombre, saludo: SALUDOS[yo.nombre] ?? null, nombres: await db.nombres() });
   }
 
   if (req.method === 'POST' && accion === 'girar') {

@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=Fraunces:ital,opsz,wght@1,9..144,500..800&display=swap" rel="stylesheet" media="print" id="fuentes">
-  <link rel="stylesheet" href="/css/sorteo.css?v=4">
+  <link rel="stylesheet" href="/css/sorteo.css?v=5">
   <link rel="modulepreload" href="/js/fondo.js?v=2">
   <link rel="modulepreload" href="/js/ruleta.js?v=4">
 </head>
@@ -24,12 +24,18 @@
     <symbol id="i-copiar" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
   </svg>
   <div class="portada" id="portada" hidden>
-    <div class="insignia" aria-hidden="true"><svg class="ico" aria-hidden="true"><use href="#i-regalo"/></svg></div>
-    <p class="portada-sobre">Intercambio de Fin de Año</p>
-    <p class="portada-titulo">Sorteo <em>navideño</em></p>
-    <p class="portada-hola" id="portada-nombre" aria-live="polite"></p>
-    <button class="boton" id="entrar" type="button">Abrir mi sorteo</button>
-    <p class="portada-nota"><svg class="ico" aria-hidden="true"><use href="#i-volumen"/></svg> Sube el volumen</p>
+    <div class="bienvenida">
+      <div class="insignia" aria-hidden="true"><svg class="ico" aria-hidden="true"><use href="#i-regalo"/></svg></div>
+      <p class="portada-sobre">Sorteo navideño</p>
+      <div class="portada-hola" aria-live="polite">
+        <p id="portada-saludo"></p>
+        <p id="portada-nombre"></p>
+      </div>
+      <div class="adorno" aria-hidden="true"><i></i><svg class="ico"><use href="#i-destello"/></svg><i></i></div>
+      <p class="portada-texto">Tu ruleta está lista. Descubre a quién le vas a regalar.</p>
+      <button class="boton" id="entrar" type="button">Abrir mi sorteo</button>
+      <p class="portada-nota"><svg class="ico" aria-hidden="true"><use href="#i-volumen"/></svg> Sube el volumen</p>
+    </div>
   </div>
   <div class="cielo" aria-hidden="true"><i class="aurora a1"></i><i class="aurora a2"></i><i class="aurora a3"></i></div>
   <canvas id="nieve" aria-hidden="true"></canvas>
@@ -87,6 +93,6 @@
     </div>
   </div>
   <canvas id="confeti" aria-hidden="true"></canvas>
-  <script type="module" src="/js/app.js?v=5"></script>
+  <script type="module" src="/js/app.js?v=6"></script>
 </body>
 </html>

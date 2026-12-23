@@ -157,10 +157,12 @@ async function iniciar() {
   if (estado.usado) return ver('v-usado');
 
   // Bienvenida con su nombre, en la portada y arriba de la ruleta
-  for (const id of ['portada-nombre', 'saludo']) {
-    $(id).innerHTML = 'Te damos la bienvenida <b></b>';
-    $(id).querySelector('b').textContent = estado.nombre;
-  }
+  const hola = estado.saludo ?? 'Qué alegría verte';
+  $('portada-saludo').textContent = `¡${hola}!`;
+  $('portada-nombre').textContent = estado.nombre;
+  $('saludo').innerHTML = '<span></span>, <b></b>';
+  $('saludo').querySelector('span').textContent = hola;
+  $('saludo').querySelector('b').textContent = estado.nombre;
   $('saludo').hidden = false;
   ver('v-ruleta');
 

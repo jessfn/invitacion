@@ -108,11 +108,16 @@ h1 em { font-family: var(--serif); font-style: italic; font-weight: 700; backgro
 .portada { position: fixed; inset: 0; z-index: 55; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 24px; text-align: center; background: radial-gradient(120% 70% at 50% 0%, #0f5a3f 0%, transparent 65%), linear-gradient(180deg, #06201a, #04150f); }
 .portada[hidden] { display: none; }
 .portada p { margin: 0; }
-.portada-sobre { letter-spacing: .3em; text-transform: uppercase; font-size: .66rem; color: var(--oro); }
-.portada-titulo { font-size: clamp(1.6rem, 7vw, 2.2rem); font-weight: 800; line-height: 1.1; }
-.portada-titulo em { font-family: var(--serif); color: var(--oro); }
-.portada-hola { min-height: 3.4rem; font-size: .95rem; color: var(--suave); line-height: 1.35; }
-.portada-hola b { display: block; font-family: var(--serif); font-style: italic; font-size: 1.7rem; color: var(--crema); animation: entra .5s var(--ease) both; }
+.bienvenida { width: min(100%, 340px); display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 30px 22px 22px; border-radius: 28px; background: linear-gradient(165deg, rgba(255, 246, 229, .1), rgba(255, 255, 255, .03)); border: 1px solid rgba(255, 217, 138, .3); box-shadow: 0 30px 70px -30px rgba(0, 0, 0, .8), inset 0 1px 0 rgba(255, 255, 255, .14); animation: entra .6s var(--ease) both; }
+.bienvenida .insignia { border-radius: 50%; box-shadow: 0 0 0 7px rgba(255, 217, 138, .12), 0 14px 30px -10px rgba(240, 178, 74, .7); margin-bottom: 4px; }
+.portada-sobre { letter-spacing: .3em; text-transform: uppercase; font-size: .66rem; color: var(--oro); font-weight: 600; }
+.portada-hola { min-height: 5.2rem; display: flex; flex-direction: column; justify-content: center; }
+#portada-saludo { font-size: 1rem; color: var(--suave); }
+#portada-nombre { font-family: var(--serif); font-style: italic; font-weight: 800; font-size: clamp(2.2rem, 11vw, 2.8rem); line-height: 1.15; word-break: break-word; background: linear-gradient(100deg, #fff, var(--oro) 45%, #fff 80%); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: destello 5s linear infinite; }
+.adorno { display: flex; align-items: center; gap: 10px; color: var(--oro); }
+.adorno i { width: 46px; height: 1px; background: linear-gradient(90deg, transparent, var(--oro)); }
+.adorno i:last-child { transform: scaleX(-1); }
+.portada-texto { font-size: .9rem; color: var(--suave); max-width: 24ch; margin-bottom: 4px !important; }
 .portada .boton { flex: none; padding: 13px 28px; font-size: 1rem; }
 .portada-nota { display: flex; gap: 6px; align-items: center; font-size: .82rem; opacity: .75; }
 

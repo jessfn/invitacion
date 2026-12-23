@@ -18,3 +18,8 @@ export const PARTICIPANTES = [
   { nombre: 'Mariela', talla: '6' },
   { nombre: 'Yamileth', talla: '4½' }
 ];
+
+// Cómo saludar a cada quien en su enlace: 'Bienvenida' o 'Bienvenido'.
+// Quien no esté en la lista ve «Qué alegría verte». Ejemplo:  Nombre: 'Bienvenida',
+export const SALUDOS = {
+};
