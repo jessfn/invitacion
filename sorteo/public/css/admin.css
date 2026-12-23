@@ -1,0 +1,22 @@
+.admin { position: relative; z-index: 4; max-width: 640px; margin: 0 auto; padding: 36px var(--gutter) 60px; display: grid; gap: 16px; }
+.admin h1 { font-size: 2rem; }
+.nota { color: var(--suave); font-size: .92rem; }
+.admin form { display: grid; gap: 12px; }
+.admin label { display: grid; gap: 6px; font-size: .82rem; color: var(--suave); font-weight: 600; }
+.admin input { padding: 13px 14px; border-radius: 12px; border: 1.5px solid var(--borde); background: rgba(0, 0, 0, .3); color: var(--texto); font: 400 1rem var(--fuente); }
+.error { color: #ffb3bd; background: rgba(255, 59, 82, .14); border: 1px solid rgba(255, 59, 82, .4); border-radius: 10px; padding: 8px 10px; font-size: .88rem; }
+.progreso { display: grid; gap: 10px; margin-bottom: 8px; }
+.progreso > div:first-child { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-weight: 700; }
+.progreso .boton { flex: none; padding: 9px 14px; font-size: .85rem; }
+.pista { height: 8px; border-radius: 99px; background: rgba(255, 255, 255, .1); overflow: hidden; }
+.pista i { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, #3de0a4, var(--oro)); transition: width .8s var(--ease); }
+.lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.lista li { display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; align-items: center; padding: 12px 14px; border-radius: 14px; background: var(--vidrio); border: 1px solid var(--borde); }
+.lista li.listo { opacity: .6; }
+.quien { display: grid; }
+.quien small { color: var(--suave); }
+.estado { font-size: .8rem; font-weight: 700; color: var(--oro); justify-self: end; }
+.listo .estado { color: #3de0a4; }
+.lista button, .lista a { padding: 8px 12px; border-radius: 10px; border: 1px solid var(--borde); background: rgba(255, 255, 255, .06); color: var(--texto); font: 600 .82rem var(--fuente); text-decoration: none; text-align: center; cursor: pointer; }
+.lista a { background: #1f9d55; border-color: transparent; }
+@media (min-width: 520px) { .lista li { grid-template-columns: 1fr auto auto auto; } }

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Panel del sorteo</title>
+  <link rel="stylesheet" href="/css/sorteo.css">
+  <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body>
+  <div class="cielo" aria-hidden="true"><i class="aurora a1"></i><i class="aurora a2"></i></div>
+  <main class="admin">
+    <h1>Panel del <em>sorteo</em></h1>
+    <p class="nota">Aquí solo ves los enlaces y quién ya giró. <b>Nunca</b> a quién le tocó cada persona.</p>
+    <section id="acceso" class="tarjeta">
+      <form id="form">
+        <label>Clave del organizador<input id="clave" type="password" autocomplete="current-password" required></label>
+        <button class="boton" type="submit">Entrar</button>
+        <p id="error" class="error" hidden></p>
+      </form>
+    </section>
+    <section id="panel" hidden>
+      <div class="progreso"><div><span id="resumen"></span><button class="boton boton-suave" id="copiar-todos" type="button">Copiar todos</button></div><div class="pista"><i id="barra"></i></div></div>
+      <ul id="lista" class="lista"></ul>
+    </section>
+  </main>
+  <script type="module" src="/js/admin.js"></script>
+</body>
+</html>

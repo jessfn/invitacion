@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#06201a">
+  <title>Sorteo navideño de pantuflas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=Fraunces:ital,opsz,wght@1,9..144,500..800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/sorteo.css">
+</head>
+<body>
+  <div class="cielo" aria-hidden="true"><i class="aurora a1"></i><i class="aurora a2"></i><i class="aurora a3"></i></div>
+  <canvas id="nieve" aria-hidden="true"></canvas>
+  <div class="luces" id="luces" aria-hidden="true"></div>
+
+  <main class="escena">
+    <header class="cabecera">
+      <p class="sobre"><span>✦</span> Intercambio de Fin de Año <span>✦</span></p>
+      <h1>Sorteo <em>navideño</em><br>de pantuflas</h1>
+      <p class="saludo" id="saludo" hidden></p>
+    </header>
+
+    <section class="vista" id="v-cargando" aria-live="polite">
+      <div class="cargando"><i></i><i></i><i></i></div>
+    </section>
+
+    <section class="vista tarjeta centro" id="v-invalido" hidden>
+      <div class="icono-grande">🎄</div>
+      <h2>Este enlace no es válido</h2>
+      <p>Necesitas tu enlace personal para girar la ruleta. Pídeselo a quien organiza el intercambio.</p>
+    </section>
+
+    <section class="vista tarjeta centro" id="v-usado" hidden>
+      <div class="candado" aria-hidden="true">
+        <svg viewBox="0 0 64 72" width="84" height="94"><path class="arco" d="M18 32V22a14 14 0 0 1 28 0v10" fill="none" stroke="#ffd98a" stroke-width="7" stroke-linecap="round"/><rect x="8" y="30" width="48" height="38" rx="10" fill="#c8102e"/><rect x="8" y="30" width="48" height="38" rx="10" fill="url(#brillo)"/><circle cx="32" cy="48" r="5" fill="#ffd98a"/><rect x="30" y="50" width="4" height="10" rx="2" fill="#ffd98a"/><defs><linearGradient id="brillo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".25"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></linearGradient></defs></svg>
+      </div>
+      <h2>Este enlace ya fue usado</h2>
+      <p>La ruleta de este enlace ya se giró y el resultado se eliminó. Por seguridad nadie puede volver a verlo. 🤫</p>
+    </section>
+
+    <section class="vista" id="v-ruleta" hidden>
+      <div class="ruleta-caja" id="caja">
+        <div class="puntero" id="puntero" aria-hidden="true"></div>
+        <canvas id="ruleta" role="img" aria-label="Ruleta con los nombres de todos los participantes"></canvas>
+        <button class="centro-girar" id="girar" type="button" aria-label="Girar la ruleta"><span>GIRAR</span></button>
+      </div>
+      <p class="ayuda" id="ayuda">Toca <b>GIRAR</b> y descubre a quién le regalarás unas pantuflas 🥿</p>
+      <button class="sonido" id="sonido" type="button" aria-pressed="true" title="Sonido">🔊</button>
+    </section>
+  </main>
+
+  <div class="modal" id="resultado" hidden role="dialog" aria-modal="true" aria-labelledby="res-titulo">
+    <div class="res-tarjeta">
+      <div class="liston" aria-hidden="true"></div>
+      <p class="res-pre" id="res-titulo">Te tocó regalarle a</p>
+      <p class="res-nombre" id="res-nombre"></p>
+      <p class="res-talla">Talla de pantuflas <b id="res-talla"></b></p>
+      <div class="aviso">
+        <span class="aviso-icono" aria-hidden="true">⚠️</span>
+        <p><b>¡Guárdalo ahora!</b> Toma captura de pantalla o anótalo. Este enlace se eliminará y <u>ya no se podrá volver a ver</u> quién te tocó.</p>
+      </div>
+      <div class="res-botones">
+        <button class="boton boton-suave" id="copiar" type="button">Copiar</button>
+        <button class="boton" id="guardado" type="button">Ya lo guardé ✓</button>
+      </div>
+    </div>
+  </div>
+  <canvas id="confeti" aria-hidden="true"></canvas>
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+{
+  "name": "sorteo-navidad-pantuflas",
+  "version": "1.0.0",
+  "description": "Sorteo navideño de pantuflas con ruleta y enlaces personales de un solo uso",
+  "type": "module",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "enlaces": "node server/enlaces.js",
+    "recuperar": "node server/recuperar.js",
+    "prueba": "node server/prueba-sorteo.mjs"
+  },
+  "engines": { "node": ">=22.13" },
+  "license": "MIT",
+  "dependencies": { "pg": "^8.23.1" },
+  "devDependencies": { "@electric-sql/pglite": "^0.5.16" }
+}
